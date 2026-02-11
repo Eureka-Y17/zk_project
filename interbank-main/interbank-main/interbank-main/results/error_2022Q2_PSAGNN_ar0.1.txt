@@ -1,0 +1,16 @@
+Command: C:\Python314\python.exe C:\Users\38240\Desktop\zk_project\interbank-main\interbank-main\interbank-main\methods\credit_rating_under_attack\methods\train.py --method PSAGNN --year 2022 --Q 2 --attack_rate 0.1 --epochs 200
+Return code: 1
+================================================================================
+STDOUT:
+
+================================================================================
+STDERR:
+Traceback (most recent call last):
+  File "C:\Users\38240\Desktop\zk_project\interbank-main\interbank-main\interbank-main\methods\credit_rating_under_attack\methods\train.py", line 4, in <module>
+    import torch
+  File "C:\Python314\Lib\site-packages\torch\__init__.py", line 281, in <module>
+    _load_dll_libraries()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\site-packages\torch\__init__.py", line 277, in _load_dll_libraries
+    raise err
+OSError: [WinError 126] 找不到指定的模块。 Error loading "C:\Python314\Lib\site-packages\torch\lib\shm.dll" or one of its dependencies.

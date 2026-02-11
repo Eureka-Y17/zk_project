@@ -1,0 +1,11 @@
+Command: C:\Users\38240\AppData\Local\Programs\Python\Python313\python.exe C:\Users\38240\Desktop\zk_project\interbank-main\interbank-main\interbank-main\methods\credit_rating\train.py --year 2019 --quarter 1 --attack-rate 0.0 --net GCN --epochs 200
+Return code: 1
+================================================================================
+STDOUT:
+
+================================================================================
+STDERR:
+Traceback (most recent call last):
+  File "C:\Users\38240\Desktop\zk_project\interbank-main\interbank-main\interbank-main\methods\credit_rating\train.py", line 44, in <module>
+    from torch_geometric.data import Data
+ModuleNotFoundError: No module named 'torch_geometric'

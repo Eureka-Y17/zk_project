@@ -1,0 +1,7 @@
+Command: C:\Users\38240\AppData\Local\Programs\Python\Python313\python.exe C:\Users\38240\Desktop\zk_project\interbank-main\interbank-main\interbank-main\methods\credit_rating_under_attack\methods\train.py --method SAGNN --year 2019 --Q 1 --attack_rate 0.05 --epochs 200
+================================================================================
+Output (last 1000 chars):
+Traceback (most recent call last):
+  File "C:\Users\38240\Desktop\zk_project\interbank-main\interbank-main\interbank-main\methods\credit_rating_under_attack\methods\train.py", line 6, in <module>
+    from torch_geometric.data import Data
+ModuleNotFoundError: No module named 'torch_geometric'

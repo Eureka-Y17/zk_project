@@ -98,12 +98,67 @@ def run_credit_rating(year: int, quarter: int, attack_rate: float, model: str, e
             timeout=3600,
         )
         text = (out.stdout or "") + (out.stderr or "")
+        
+        # 检查是否有错误
+        if out.returncode != 0:
+            print(f"  警告: 命令返回码 {out.returncode}")
+            # 保存错误输出到文件以便调试
+            error_file = RESULTS_DIR / f"error_{year}Q{quarter}_{model}_ar{attack_rate}.txt"
+            error_file.parent.mkdir(parents=True, exist_ok=True)
+            with open(error_file, "w", encoding="utf-8") as f:
+                f.write(f"Command: {' '.join(cmd)}\n")
+                f.write(f"Return code: {out.returncode}\n")
+                f.write("=" * 80 + "\n")
+                f.write("STDOUT:\n")
+                f.write(out.stdout or "")
+                f.write("\n" + "=" * 80 + "\n")
+                f.write("STDERR:\n")
+                f.write(out.stderr or "")
     except subprocess.TimeoutExpired:
+        print(f"  警告: 命令超时（>3600秒）")
         return None
-    # 从 classification report 中解析 accuracy 行，例如 "    accuracy                        0.69283      4548"
-    m = re.search(r"\s+accuracy\s+([\d.]+)\s+\d+", text)
-    if m:
-        return float(m.group(1))
+    
+    # 尝试多种方式解析 accuracy
+    # 方式1: classification report 中的 accuracy 行，格式: "    accuracy                        0.69283      4548"
+    # 使用更灵活的正则，匹配 accuracy 后面跟着多个空格/制表符，然后是数字
+    patterns = [
+        r"\s+accuracy\s+([\d.]+)\s+\d+",  # 标准格式
+        r"accuracy\s+([\d.]+)\s+\d+",     # 无前导空格
+        r"accuracy[:\s]+([\d.]+)",        # 带冒号或空格
+    ]
+    for pattern in patterns:
+        m = re.search(pattern, text, re.I)
+        if m:
+            val = float(m.group(1))
+            if 0 <= val <= 1:
+                return val
+    
+    # 方式2: 从 classification_report 的最后几行找数字（可能是 accuracy）
+    # classification_report 的 accuracy 通常在倒数第3-5行
+    lines = text.strip().splitlines()
+    for line in reversed(lines[-10:]):  # 只看最后10行
+        line = line.strip()
+        # 匹配类似 "    accuracy                        0.69283      4548" 这样的行
+        if "accuracy" in line.lower():
+            # 提取行中的第一个浮点数
+            nums = re.findall(r"([\d.]+)", line)
+            for num_str in nums:
+                try:
+                    val = float(num_str)
+                    if 0.2 <= val <= 1.0:  # accuracy 通常在合理范围内
+                        return val
+                except ValueError:
+                    continue
+    
+    # 如果都找不到，保存输出以便调试
+    debug_file = RESULTS_DIR / f"debug_{year}Q{quarter}_{model}_ar{attack_rate}.txt"
+    debug_file.parent.mkdir(parents=True, exist_ok=True)
+    with open(debug_file, "w", encoding="utf-8") as f:
+        f.write(f"Command: {' '.join(cmd)}\n")
+        f.write("=" * 80 + "\n")
+        f.write("Output (last 1000 chars):\n")
+        f.write(text[-1000:] if len(text) > 1000 else text)
+    
     return None
 
 
@@ -128,18 +183,58 @@ def run_credit_rating_under_attack(year: int, quarter: int, attack_rate: float, 
             timeout=3600,
         )
         text = (out.stdout or "") + (out.stderr or "")
+        
+        # 检查是否有错误
+        if out.returncode != 0:
+            print(f"  警告: 命令返回码 {out.returncode}")
+            # 保存错误输出到文件以便调试
+            error_file = RESULTS_DIR / f"error_{year}Q{quarter}_{model}_ar{attack_rate}.txt"
+            error_file.parent.mkdir(parents=True, exist_ok=True)
+            with open(error_file, "w", encoding="utf-8") as f:
+                f.write(f"Command: {' '.join(cmd)}\n")
+                f.write(f"Return code: {out.returncode}\n")
+                f.write("=" * 80 + "\n")
+                f.write("STDOUT:\n")
+                f.write(out.stdout or "")
+                f.write("\n" + "=" * 80 + "\n")
+                f.write("STDERR:\n")
+                f.write(out.stderr or "")
     except subprocess.TimeoutExpired:
+        print(f"  警告: 命令超时（>3600秒）")
         return None
+    
+    # 方式1: 查找 "Accuracy: 0.xxxx" 格式
     m = re.search(r"Accuracy:\s*([\d.]+)", text, re.I)
     if m:
         return float(m.group(1))
-    # 有时最后一行就是数字
-    for line in reversed(text.strip().splitlines()):
+    
+    # 方式2: 查找 "==== 测试集评估结果 ====" 后面的 Accuracy
+    m = re.search(r"Accuracy:\s*([\d.]+)", text, re.I)
+    if m:
+        val = float(m.group(1))
+        if 0 <= val <= 1:
+            return val
+    
+    # 方式3: 从最后几行找纯数字（可能是 accuracy）
+    lines = text.strip().splitlines()
+    for line in reversed(lines[-30:]):  # 看最后30行
         line = line.strip()
-        if re.match(r"^[\d.]+$", line):
-            v = float(line)
-            if 0 <= v <= 1:
+        # 匹配纯数字
+        m = re.match(r"^([\d.]+)$", line)
+        if m:
+            v = float(m.group(1))
+            if 0.2 <= v <= 1.0:  # accuracy 通常在合理范围内
                 return v
+    
+    # 如果都找不到，保存输出以便调试
+    debug_file = RESULTS_DIR / f"debug_{year}Q{quarter}_{model}_ar{attack_rate}.txt"
+    debug_file.parent.mkdir(parents=True, exist_ok=True)
+    with open(debug_file, "w", encoding="utf-8") as f:
+        f.write(f"Command: {' '.join(cmd)}\n")
+        f.write("=" * 80 + "\n")
+        f.write("Output (last 1000 chars):\n")
+        f.write(text[-1000:] if len(text) > 1000 else text)
+    
     return None
 
 
@@ -162,7 +257,11 @@ def save_results(df: pd.DataFrame) -> None:
 
 def plot_fig5(csv_path: Path | None = None, out_path: Path | None = None) -> None:
     """绘制 Fig.5 风格图：6 个子图（按攻击率），横轴季度，纵轴 Accuracy (%)。"""
-    import matplotlib.pyplot as plt
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("警告: matplotlib 未安装，跳过绘图。如需绘图，请运行: pip install matplotlib")
+        return
 
     csv_path = csv_path or FIG5_CSV
     out_path = out_path or RESULTS_DIR / "fig5_accuracy_curves.png"
@@ -295,6 +394,7 @@ def main():
             existing = load_existing_results()
         else:
             print(f"  未得到 accuracy，跳过。")
+            print(f"  提示: 可查看 results/debug_{year}Q{quarter}_{model}_ar{attack_rate}.txt 了解详情")
 
     df_final = load_existing_results()
     if not df_final.empty:

@@ -205,7 +205,8 @@ class LLMEmbeddingExtractor:
             print(f"✓ 成功加载模型: {model_name}")
             self.model_name = model_name
         except Exception as e:
-            print(f"⚠ Warning: 无法加载 {model_name}")
+            # 注意：Windows 控制台默认编码为 gbk，避免使用特殊符号（如⚠、✗）以免触发 UnicodeEncodeError
+            print(f"Warning: 无法加载 {model_name}")
             print(f"  错误原因: {str(e)}")
             print(f"  自动切换到备选模型: bert-base-uncased")
             # 备选方案：使用bert-base-uncased（更通用，但可能性能略低）
@@ -214,10 +215,11 @@ class LLMEmbeddingExtractor:
                 self.tokenizer = AutoTokenizer.from_pretrained(model_name)
                 self.model = AutoModel.from_pretrained(model_name).to(device)
                 self.model.eval()
-                print(f"✓ 成功加载备选模型: {model_name}")
+                # 避免使用特殊符号（如 ✓），以兼容 Windows 控制台编码
+                print(f"成功加载备选模型: {model_name}")
                 self.model_name = model_name
             except Exception as e2:
-                print(f"✗ 错误: 备选模型也加载失败: {str(e2)}")
+                print(f"错误: 备选模型也加载失败: {str(e2)}")
                 raise RuntimeError(f"无法加载任何LLM模型。请检查网络连接或模型名称。")
     
     def extract_embedding(self, text: str) -> np.ndarray:
@@ -693,11 +695,12 @@ class LLMSemanticConsistencyModule:
         print(f"  精炼后异常节点占比: {refined_percentage:.2f}% ({len(refined_anomaly_nodes)}/{total_nodes})")
         print(f"  预期范围: 3-10% (约 {int(total_nodes*0.03)}-{int(total_nodes*0.10)} 个节点)")
         if 3.0 <= refined_percentage <= 10.0:
-            print(f"  ✓ 结果在合理范围内")
+            # 避免使用特殊符号（如 ✓、⚠），以兼容 Windows gbk 终端编码
+            print("  结果在合理范围内")
         elif refined_percentage < 3.0:
-            print(f"  ⚠ 结果偏少，可能遗漏了一些异常节点")
+            print("  警告: 结果偏少，可能遗漏了一些异常节点")
         else:
-            print(f"  ⚠ 结果偏多，可能包含了一些正常节点")
+            print("  警告: 结果偏多，可能包含了一些正常节点")
         
         return {
             'refined_anomaly_nodes': refined_anomaly_nodes,

@@ -558,13 +558,14 @@ class RatingPredictionGAT(nn.Module):
 
 @dataclass
 class TrainingConfig:
-    lr: float = 0.005
+    # 调整后的默认超参：在复杂/高攻击率数据下更稳一些
+    lr: float = 0.003
     weight_decay: float = 5e-4
-    epochs: int = 200
+    epochs: int = 300
     hidden_dim: int = 128
     num_heads: int = 4
-    dropout: float = 0.2
-    train_ratio: float = 0.5  # 简单划分：前 50% 节点作为训练集
+    dropout: float = 0.3
+    train_ratio: float = 0.6  # 前 60% 节点作为训练集，提升拟合能力
 
 
 def train_single_quarter_model(
@@ -675,7 +676,44 @@ def main():
     parser.add_argument("--year", type=int, default=2022, help="目标年份")
     parser.add_argument("--quarter", type=int, default=1, help="目标季度 (1-4)")
     parser.add_argument(
-        "--epochs", type=int, default=200, help="训练轮数（默认 200）"
+        "--epochs", type=int, default=300, help="训练轮数（默认 300）"
+    )
+    # 一些关键训练超参数，便于做消融 / 调参
+    parser.add_argument(
+        "--lr",
+        type=float,
+        default=0.003,
+        help="学习率（默认 0.003）",
+    )
+    parser.add_argument(
+        "--weight-decay",
+        type=float,
+        default=5e-4,
+        help="L2 正则系数 weight_decay（默认 5e-4）",
+    )
+    parser.add_argument(
+        "--hidden-dim",
+        type=int,
+        default=128,
+        help="GAT 隐层维度（默认 128）",
+    )
+    parser.add_argument(
+        "--num-heads",
+        type=int,
+        default=4,
+        help="GAT 注意力头数（默认 4）",
+    )
+    parser.add_argument(
+        "--dropout",
+        type=float,
+        default=0.3,
+        help="Dropout 概率（默认 0.3）",
+    )
+    parser.add_argument(
+        "--train-ratio",
+        type=float,
+        default=0.6,
+        help="训练集占比（默认 0.6，对应前 0.6*N 节点作为训练集）",
     )
     parser.add_argument(
         "--no-semantic",
@@ -758,8 +796,16 @@ def main():
 
     print(f"特征矩阵形状: {X.shape}, 标签形状: {y.shape}")
 
-    # 训练 GAT 模型
-    cfg = TrainingConfig(epochs=args.epochs)
+    # 训练 GAT 模型（超参数可通过命令行覆盖默认值）
+    cfg = TrainingConfig(
+        lr=args.lr,
+        weight_decay=args.weight_decay,
+        epochs=args.epochs,
+        hidden_dim=args.hidden_dim,
+        num_heads=args.num_heads,
+        dropout=args.dropout,
+        train_ratio=args.train_ratio,
+    )
     model, metrics = train_single_quarter_model(X, y, edge_index, cfg)
 
     print("\n==== 测试集评估结果 ====")
@@ -767,15 +813,34 @@ def main():
     print("\nClassification report (label 0~3 对应评级 1~4):")
     print(metrics["classification_report"])
 
-    # 将结果追加写入 CSV，便于后续画折线图对比
+    # 将结果追加写入 CSV（含低评级 C+D 准确率/召回率/F1），便于与 GCN/GAT/TGAR 低评级表对齐
     try:
-        from sklearn.metrics import f1_score
+        from sklearn.metrics import f1_score, precision_recall_fscore_support
         import os
         import csv
 
         y_true = metrics["y_true"]
         y_pred = metrics["y_pred"]
-        macro_f1 = f1_score(y_true[metrics["test_idx"]], y_pred[metrics["test_idx"]], average="macro")
+        test_idx = metrics["test_idx"]
+        y_t = y_true[test_idx]
+        y_p = y_pred[test_idx]
+        macro_f1 = f1_score(y_t, y_p, average="macro")
+
+        # 低评级 C+D：label 2=评级C, label 3=评级D，与 build_low_rating_excel 定义一致
+        precision, recall, f1, support = precision_recall_fscore_support(
+            y_t, y_p, labels=[0, 1, 2, 3], zero_division=0
+        )
+        class_metrics = {i: {"precision": precision[i], "recall": recall[i], "f1": f1[i], "support": support[i]} for i in range(4)}
+        s2, s3 = class_metrics[2]["support"], class_metrics[3]["support"]
+        r2, r3 = class_metrics[2]["recall"], class_metrics[3]["recall"]
+        f2, f3 = class_metrics[2]["f1"], class_metrics[3]["f1"]
+        support_cd = s2 + s3
+        if support_cd > 0:
+            low_rating_accuracy = (r2 * s2 + r3 * s3) / support_cd
+            low_rating_recall = (r2 + r3) / 2.0
+            low_rating_f1 = (f2 + f3) / 2.0
+        else:
+            low_rating_accuracy = low_rating_recall = low_rating_f1 = None
 
         # 模型名称中标记是否使用语义 / 风险特征
         variant = "Module4"
@@ -788,12 +853,41 @@ def main():
         os.makedirs(results_dir, exist_ok=True)
         csv_path = os.path.join(results_dir, "module4_results.csv")
 
-        file_exists = os.path.exists(csv_path)
-        with open(csv_path, "a", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)
-            if not file_exists:
-                writer.writerow(["year", "quarter", "attack_rate", "model", "accuracy", "macro_f1"])
-            writer.writerow([year, quarter, attack_rate, variant, float(metrics["accuracy"]), float(macro_f1)])
+        header = ["year", "quarter", "attack_rate", "model", "accuracy", "macro_f1", "low_rating_accuracy", "low_rating_recall", "low_rating_f1"]
+        new_row = [year, quarter, attack_rate, variant, float(metrics["accuracy"]), float(macro_f1)]
+        if low_rating_accuracy is not None:
+            new_row.extend([round(low_rating_accuracy, 4), round(low_rating_recall, 4), round(low_rating_f1, 4)])
+        else:
+            new_row.extend(["", "", ""])
+
+        try:
+            import pandas as pd
+            if os.path.exists(csv_path):
+                m4 = pd.read_csv(csv_path)
+                for c in ["low_rating_accuracy", "low_rating_recall", "low_rating_f1"]:
+                    if c not in m4.columns:
+                        m4[c] = ""
+                new_df = pd.DataFrame([dict(zip(header, new_row))])
+                m4 = pd.concat([m4, new_df], ignore_index=True)
+                m4.to_csv(csv_path, index=False, encoding="utf-8")
+            else:
+                with open(csv_path, "w", newline="", encoding="utf-8") as f:
+                    writer = csv.writer(f)
+                    writer.writerow(header)
+                    writer.writerow(new_row)
+        except Exception:
+            with open(csv_path, "a", newline="", encoding="utf-8") as f:
+                writer = csv.writer(f)
+                if not os.path.exists(csv_path) or os.path.getsize(csv_path) == 0:
+                    writer.writerow(header)
+                writer.writerow(new_row)
+
+        # 将 classification report 追加写入文本，便于与 classification_report_*Q*.txt 同目录
+        report_path = os.path.join(results_dir, "module4_classification_report_{}Q{}.txt".format(year, quarter))
+        with open(report_path, "a", encoding="utf-8") as rf:
+            rf.write("\nModule4 epochs {} attack_rate {}\n".format(args.epochs, attack_rate))
+            rf.write(metrics["classification_report"])
+            rf.write("\n")
     except Exception as e:  # 安全兜底，不影响主流程
         print(f"[WARN] 写入 module4_results.csv 失败: {e}")
 
