@@ -1028,7 +1028,7 @@ year,quarter,attack_rate,model,accuracy,source
 2020,1,0.2,GAT,0.47,yearly_avg
 2020,1,0.2,GCN,0.48,yearly_avg
 2020,1,0.2,GraphMAE,0.57,yearly_avg
-2020,1,0.2,Module4,0.4554945054945055,quarterly_run
+2020,1,0.2,Module4,0.5076923076923077,quarterly_run
 2020,1,0.2,NoisyGNN,0.48,yearly_avg
 2020,1,0.2,PSAGNN,0.4969,quarterly_run
 2020,1,0.2,ProGNN,0.44,yearly_avg
@@ -1040,7 +1040,7 @@ year,quarter,attack_rate,model,accuracy,source
 2020,2,0.2,GAT,0.47,yearly_avg
 2020,2,0.2,GCN,0.48,yearly_avg
 2020,2,0.2,GraphMAE,0.57,yearly_avg
-2020,2,0.2,Module4,0.4076923076923077,quarterly_run
+2020,2,0.2,Module4,0.5619047619047619,quarterly_run
 2020,2,0.2,NoisyGNN,0.48,yearly_avg
 2020,2,0.2,PSAGNN,0.5314,quarterly_run
 2020,2,0.2,ProGNN,0.44,yearly_avg
@@ -1052,7 +1052,7 @@ year,quarter,attack_rate,model,accuracy,source
 2020,3,0.2,GAT,0.47,yearly_avg
 2020,3,0.2,GCN,0.48,yearly_avg
 2020,3,0.2,GraphMAE,0.57,yearly_avg
-2020,3,0.2,Module4,0.4807692307692308,quarterly_run
+2020,3,0.2,Module4,0.5758241758241758,quarterly_run
 2020,3,0.2,NoisyGNN,0.48,yearly_avg
 2020,3,0.2,PSAGNN,0.4844,quarterly_run
 2020,3,0.2,ProGNN,0.44,yearly_avg
@@ -1064,7 +1064,7 @@ year,quarter,attack_rate,model,accuracy,source
 2020,4,0.2,GAT,0.47,yearly_avg
 2020,4,0.2,GCN,0.48,yearly_avg
 2020,4,0.2,GraphMAE,0.57,yearly_avg
-2020,4,0.2,Module4,0.643956043956044,quarterly_run
+2020,4,0.2,Module4,0.6754578754578755,quarterly_run
 2020,4,0.2,NoisyGNN,0.48,yearly_avg
 2020,4,0.2,PSAGNN,0.5493,quarterly_run
 2020,4,0.2,ProGNN,0.44,yearly_avg
@@ -1259,7 +1259,7 @@ year,quarter,attack_rate,model,accuracy,source
 2020,1,0.25,GAT,0.46,yearly_avg
 2020,1,0.25,GCN,0.47,yearly_avg
 2020,1,0.25,GraphMAE,0.56,yearly_avg
-2020,1,0.25,Module4,0.4617414248021108,quarterly_run
+2020,1,0.25,Module4,0.5238095238095238,quarterly_run
 2020,1,0.25,NoisyGNN,0.47,yearly_avg
 2020,1,0.25,PSAGNN,0.4963,quarterly_run
 2020,1,0.25,ProGNN,0.44,yearly_avg
@@ -1271,7 +1271,7 @@ year,quarter,attack_rate,model,accuracy,source
 2020,2,0.25,GAT,0.46,yearly_avg
 2020,2,0.25,GCN,0.47,yearly_avg
 2020,2,0.25,GraphMAE,0.56,yearly_avg
-2020,2,0.25,Module4,0.3852242744063324,quarterly_run
+2020,2,0.25,Module4,0.5282051282051282,quarterly_run
 2020,2,0.25,NoisyGNN,0.47,yearly_avg
 2020,2,0.25,PSAGNN,0.4692,quarterly_run
 2020,2,0.25,ProGNN,0.44,yearly_avg
@@ -1283,7 +1283,7 @@ year,quarter,attack_rate,model,accuracy,source
 2020,3,0.25,GAT,0.46,yearly_avg
 2020,3,0.25,GCN,0.47,yearly_avg
 2020,3,0.25,GraphMAE,0.56,yearly_avg
-2020,3,0.25,Module4,0.4824098504837291,quarterly_run
+2020,3,0.25,Module4,0.550915750915751,quarterly_run
 2020,3,0.25,NoisyGNN,0.47,yearly_avg
 2020,3,0.25,PSAGNN,0.4545,quarterly_run
 2020,3,0.25,ProGNN,0.44,yearly_avg
@@ -1295,7 +1295,7 @@ year,quarter,attack_rate,model,accuracy,source
 2020,4,0.25,GAT,0.46,yearly_avg
 2020,4,0.25,GCN,0.47,yearly_avg
 2020,4,0.25,GraphMAE,0.56,yearly_avg
-2020,4,0.25,Module4,0.5883905013192612,quarterly_run
+2020,4,0.25,Module4,0.6908424908424908,quarterly_run
 2020,4,0.25,NoisyGNN,0.47,yearly_avg
 2020,4,0.25,PSAGNN,0.5319,quarterly_run
 2020,4,0.25,ProGNN,0.44,yearly_avg

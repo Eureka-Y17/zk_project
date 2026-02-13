@@ -50,3 +50,29 @@ Module4 epochs 250 attack_rate 0.2
    macro avg     0.5396    0.5675    0.4297      1820
 weighted avg     0.6632    0.4808    0.4799      1820
 
+
+Module4 epochs 200 attack_rate 0.2
+              precision    recall  f1-score   support
+
+           0     0.6026    0.6792    0.6386       346
+           1     0.7476    0.7103    0.7285       542
+           2     0.5525    0.2958    0.3854       409
+           3     0.1867    0.6618    0.2913        68
+
+    accuracy                         0.5758      1365
+   macro avg     0.5223    0.5868    0.5109      1365
+weighted avg     0.6244    0.5758    0.5811      1365
+
+
+Module4 epochs 200 attack_rate 0.25
+              precision    recall  f1-score   support
+
+           0     0.5731    0.6908    0.6265       346
+           1     0.7651    0.6310    0.6916       542
+           2     0.5721    0.3007    0.3942       409
+           3     0.1678    0.7059    0.2712        68
+
+    accuracy                         0.5509      1365
+   macro avg     0.5195    0.5821    0.4959      1365
+weighted avg     0.6289    0.5509    0.5650      1365
+

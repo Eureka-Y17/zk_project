@@ -589,24 +589,24 @@ class Module3SpatioTemporalRiskAnalyzer:
     def __init__(
         self,
         device: str = "cpu",
-        dgarp_steps: int = 5,
-        dgarp_alpha: float = 0.7,
+        dgarp_steps: int = 6,
+        dgarp_alpha: float = 0.6,
         topk: int = 20,
         granger_max_lag: int = 3,
         granger_p: float = 0.05,
-        stgcn_hidden: int = 64,
+        stgcn_hidden: int = 96,
     ):
         """
         初始化模块三分析器
         
         参数:
             device: 计算设备（'cpu' 或 'cuda'）
-            dgarp_steps: DGARP风险传播步数（默认5）
-            dgarp_alpha: DGARP残差融合系数（默认0.7，越大越保留原风险）
+            dgarp_steps: DGARP风险传播步数（默认6，略增以加强传播）
+            dgarp_alpha: DGARP残差融合系数（默认0.6，略降以更依赖图传播）
             topk: 返回前k个高风险源节点（默认20）
             granger_max_lag: Granger检验最大滞后阶数（默认3）
             granger_p: Granger检验p值阈值（默认0.05）
-            stgcn_hidden: STGCN隐藏层维度（默认64）
+            stgcn_hidden: STGCN隐藏层维度（默认96，提升时序表征能力）
         """
         self.device = device
         self.topk = topk

@@ -130,7 +130,7 @@ def main():
     ap.add_argument("--years", type=int, nargs="+", default=DEFAULT_YEARS, help="年份列表")
     ap.add_argument("--quarters", type=int, nargs="+", default=DEFAULT_QUARTERS, help="季度列表")
     ap.add_argument("--attack_rates", type=float, nargs="+", default=DEFAULT_ATTACK_RATES, help="攻击率列表")
-    ap.add_argument("--epochs", type=int, default=200, help="训练轮数")
+    ap.add_argument("--epochs", type=int, default=300, help="训练轮数（默认 300）")
     ap.add_argument("--attack_only", action="store_true", help="仅生成攻击数据，不跑 Module4")
     ap.add_argument("--skip_check", action="store_true", help="跳过依赖检查（不推荐）")
     args = ap.parse_args()

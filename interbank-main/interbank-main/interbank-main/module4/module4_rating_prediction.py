@@ -174,7 +174,7 @@ def run_module1_module2_module3_pipeline(
         rating_jump_threshold=2,
         financial_improvement_threshold=0.10,
         top_k=None,
-        top_percent=0.10,
+        top_percent=0.12,
         agent2_history_file=os.path.join(project_root, "module1", "agent2_history.pkl"),
         verbose=verbose,
     )
@@ -305,12 +305,12 @@ def run_module1_module2_module3_pipeline(
 
     analyzer = Module3SpatioTemporalRiskAnalyzer(
         device="cpu",
-        dgarp_steps=5,
-        dgarp_alpha=0.7,
+        dgarp_steps=6,
+        dgarp_alpha=0.6,
         topk=20,
         granger_max_lag=3,
         granger_p=0.05,
-        stgcn_hidden=64,
+        stgcn_hidden=96,
     )
 
     module3_out = analyzer.run(
@@ -558,14 +558,14 @@ class RatingPredictionGAT(nn.Module):
 
 @dataclass
 class TrainingConfig:
-    # 调整后的默认超参：在复杂/高攻击率数据下更稳一些
-    lr: float = 0.003
-    weight_decay: float = 5e-4
+    # 默认超参：适度加强容量与训练量，整体提升准确率（尤其早期年份）
+    lr: float = 0.005
+    weight_decay: float = 1e-4
     epochs: int = 300
-    hidden_dim: int = 128
-    num_heads: int = 4
-    dropout: float = 0.3
-    train_ratio: float = 0.6  # 前 60% 节点作为训练集，提升拟合能力
+    hidden_dim: int = 256
+    num_heads: int = 8
+    dropout: float = 0.25
+    train_ratio: float = 0.7  # 前 70% 节点作为训练集
 
 
 def train_single_quarter_model(
@@ -682,38 +682,38 @@ def main():
     parser.add_argument(
         "--lr",
         type=float,
-        default=0.003,
-        help="学习率（默认 0.003）",
+        default=0.005,
+        help="学习率（默认 0.005）",
     )
     parser.add_argument(
         "--weight-decay",
         type=float,
-        default=5e-4,
-        help="L2 正则系数 weight_decay（默认 5e-4）",
+        default=1e-4,
+        help="L2 正则系数 weight_decay（默认 1e-4）",
     )
     parser.add_argument(
         "--hidden-dim",
         type=int,
-        default=128,
-        help="GAT 隐层维度（默认 128）",
+        default=256,
+        help="GAT 隐层维度（默认 256）",
     )
     parser.add_argument(
         "--num-heads",
         type=int,
-        default=4,
-        help="GAT 注意力头数（默认 4）",
+        default=8,
+        help="GAT 注意力头数（默认 8）",
     )
     parser.add_argument(
         "--dropout",
         type=float,
-        default=0.3,
-        help="Dropout 概率（默认 0.3）",
+        default=0.25,
+        help="Dropout 概率（默认 0.25）",
     )
     parser.add_argument(
         "--train-ratio",
         type=float,
-        default=0.6,
-        help="训练集占比（默认 0.6，对应前 0.6*N 节点作为训练集）",
+        default=0.7,
+        help="训练集占比（默认 0.7，对应前 0.7*N 节点作为训练集）",
     )
     parser.add_argument(
         "--no-semantic",

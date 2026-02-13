@@ -47,12 +47,13 @@ except FileNotFoundError as e:
     print("请确保year_attack_summary_wide.csv文件在脚本同一目录下")
     sys.exit(1)
 
-# 读取CSV文件，尝试不同的编码（优先GBK，因为文件可能是GBK编码）
+# 按行读取CSV文件（避免多段格式被 read_csv 误解析导致 Expected 1 fields, saw 15）
 print("正在读取CSV文件...")
-df = None
-for encoding in ['gbk', 'gb2312', 'utf-8', 'utf-8-sig']:
+raw_lines = None
+for encoding in ['utf-8', 'utf-8-sig', 'gbk', 'gb2312']:
     try:
-        df = pd.read_csv(csv_file, header=None, encoding=encoding)
+        with open(csv_file, 'r', encoding=encoding) as f:
+            raw_lines = f.readlines()
         print(f"使用{encoding.upper()}编码读取成功")
         break
     except (UnicodeDecodeError, UnicodeError):
@@ -61,7 +62,7 @@ for encoding in ['gbk', 'gb2312', 'utf-8', 'utf-8-sig']:
         print(f"尝试{encoding}编码时出错: {e}")
         continue
 
-if df is None:
+if raw_lines is None:
     print("无法读取文件，尝试了多种编码都失败")
     sys.exit(1)
 
@@ -89,77 +90,58 @@ markers = {
     'Module4': '^'         # 三角形
 }
 
-# 解析CSV数据
+# 解析CSV数据（基于按行读取的 raw_lines，避免多段格式导致 read_csv 报错）
 print("正在解析数据...")
-def parse_data():
+def parse_data(lines):
     import re
     data = {}
     current_attack_rate = None
     header_row = None
     data_rows = []
-    
-    for idx, row in df.iterrows():
-        first_col = str(row[0]).strip() if pd.notna(row[0]) else ""
-        
-        # 跳过空行
-        if not first_col or first_col.lower() == 'nan':
+    attack_rates_list = [0.0, 0.05, 0.1, 0.15, 0.2, 0.25]
+
+    for line in lines:
+        line = line.strip()
+        if not line:
             continue
-        
-        # 方法1: 尝试匹配攻击率行 - 查找包含已知攻击率数字的行
+        # 按逗号分割，得到该行的字段列表
+        row = [cell.strip() for cell in line.split(',')]
+        first_col = row[0] if row else ""
+
+        # 方法1: 尝试匹配攻击率行（如 "## 攻击率: 0.0" 或 "## 攻击率: 0.05"）
         attack_rate_match = None
-        numbers = re.findall(r'\d+\.?\d*', first_col)
-        
-        if numbers:
-            # 检查是否匹配已知的攻击率值
-            for num_str in numbers:
-                try:
-                    val = float(num_str)
-                    # 如果这个值在已知的攻击率列表中，且第一列包含这个数字
-                    if val in attack_rates:
-                        # 进一步确认：这个数字应该是攻击率（通常在行首或行中）
-                        # 如果第一列主要是乱码+数字，很可能是攻击率行
-                        if len(first_col) < 20:  # 攻击率行通常较短
-                            attack_rate_match = val
-                            break
-                except:
-                    pass
-        
+        if '攻击率' in line or (len(first_col) < 30 and first_col.startswith('##')):
+            for ar in [0.25, 0.2, 0.15, 0.1, 0.05, 0.0]:
+                if str(ar) in line:
+                    attack_rate_match = ar
+                    break
+
         if attack_rate_match is not None:
-            # 保存之前的数据
             if current_attack_rate is not None and header_row is not None and data_rows:
                 data[current_attack_rate] = pd.DataFrame(data_rows, columns=header_row)
-            # 开始新的攻击率
             current_attack_rate = attack_rate_match
             header_row = None
             data_rows = []
-        # 方法2: 识别表头行 - 第二列是GCN（算法名）
-        elif len(row) > 1 and pd.notna(row[1]) and str(row[1]).strip() == 'GCN':
-            # 这是表头行
-            header_row = [str(x).strip() if pd.notna(x) and str(x).strip() else '' for x in row.tolist()]
-            # 过滤掉空字符串，但保留所有列
-            header_row = [x if x else f'col_{i}' for i, x in enumerate(header_row)]
-        # 方法3: 识别数据行 - 第一列是4位数字年份
+        elif len(row) > 1 and row[1] == 'GCN':
+            header_row = [x if x else f'col_{i}' for i, x in enumerate(row)]
         elif first_col.isdigit() and len(first_col) == 4:
             year_val = int(first_col)
-            if 2019 <= year_val <= 2023:  # 确认是有效年份
-                # 这是数据行（年份）
-                data_rows.append([str(x).strip() if pd.notna(x) else '' for x in row.tolist()])
-    
-    # 保存最后一个攻击率的数据
+            if 2019 <= year_val <= 2023:
+                data_rows.append(row)
+
     if current_attack_rate is not None and header_row is not None and data_rows:
         data[current_attack_rate] = pd.DataFrame(data_rows, columns=header_row)
-    
     return data
 
 # 解析数据
-parsed_data = parse_data()
+parsed_data = parse_data(raw_lines)
 print(f"成功解析 {len(parsed_data)} 个攻击率的数据")
 if len(parsed_data) == 0:
     print("警告：未能解析任何数据！")
     print("前10行数据预览：")
-    for i in range(min(10, len(df))):
-        print(f"第{i}行: {df.iloc[i, 0]}")
-    print("\n尝试调试：检查第一列的前几行...")
+    for i, line in enumerate(raw_lines[:10]):
+        print(f"第{i}行: {line[:80]}")
+    print("\n尝试调试：检查文件格式...")
 
 # 创建图形
 print("正在生成图表...")

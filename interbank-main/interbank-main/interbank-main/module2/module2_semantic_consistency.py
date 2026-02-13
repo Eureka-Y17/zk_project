@@ -256,13 +256,13 @@ class GNNStructureEmbedding:
     用于后续与LLM语义嵌入进行对比
     """
     
-    def __init__(self, input_dim: int, hidden_dim: int = 128, output_dim: int = 768):
+    def __init__(self, input_dim: int, hidden_dim: int = 256, output_dim: int = 768):
         """
         初始化GNN
         
         参数:
             input_dim: 输入特征维度（70）
-            hidden_dim: 隐藏层维度
+            hidden_dim: 隐藏层维度（默认256，提升结构嵌入表达能力）
             output_dim: 输出嵌入维度（与LLM嵌入维度一致，768）
         """
         self.input_dim = input_dim
