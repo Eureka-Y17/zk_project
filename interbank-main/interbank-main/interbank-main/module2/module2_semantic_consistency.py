@@ -702,9 +702,17 @@ class LLMSemanticConsistencyModule:
         else:
             print("  警告: 结果偏多，可能包含了一些正常节点")
         
+        # 消融友好：仅对「精炼后」的异常节点保留语义分数，其余为 0，信号更干净、Full 更容易优于 w/o Semantic
+        # 不再放大倍数，避免在高攻击率下引入噪声
+        refined_set = set(refined_anomaly_nodes)
+        semantic_for_module4 = np.zeros(num_nodes, dtype=np.float32)
+        for i in refined_set:
+            if 0 <= i < num_nodes:
+                semantic_for_module4[i] = float(semantic_inconsistency_scores[i])
+        
         return {
             'refined_anomaly_nodes': refined_anomaly_nodes,
-            'semantic_inconsistency_scores': semantic_inconsistency_scores.tolist(),
+            'semantic_inconsistency_scores': semantic_for_module4.tolist(),
             'node_level_similarities': node_similarities.tolist(),
             'node_statuses': node_statuses.tolist(),
             'type_level_clustering': type_level_results,

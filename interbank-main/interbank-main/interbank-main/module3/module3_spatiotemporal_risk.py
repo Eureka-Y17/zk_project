@@ -928,6 +928,12 @@ class Module3SpatioTemporalRiskAnalyzer:
         
         # 归一化到[0, 1]
         rating_drop_risk = np.clip(rating_drop_risk, 0.0, 1.0)
+        # 适度锐化：使高/低风险区分更明显，便于模块四利用（x^1.2 再归一化）
+        r_min, r_max = rating_drop_risk.min(), rating_drop_risk.max()
+        if r_max > r_min:
+            rating_drop_risk = np.power(rating_drop_risk, 1.2)
+            rating_drop_risk = (rating_drop_risk - rating_drop_risk.min()) / (rating_drop_risk.max() - rating_drop_risk.min() + 1e-8)
+        rating_drop_risk = np.clip(rating_drop_risk, 0.0, 1.0)
         
         return rating_drop_risk
 

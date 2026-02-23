@@ -50,3 +50,406 @@ Module4 epochs 250 attack_rate 0.2
    macro avg     0.5395    0.5715    0.5349      1820
 weighted avg     0.5749    0.5302    0.5342      1820
 
+
+Module4 epochs 250 attack_rate 0.05
+              precision    recall  f1-score   support
+
+           0     0.6803    0.7991    0.7349       229
+           1     0.5747    0.8178    0.6750       461
+           2     0.6154    0.4576    0.5249       472
+           3     0.5955    0.2611    0.3630       203
+
+    accuracy                         0.6073      1365
+   macro avg     0.6165    0.5839    0.5745      1365
+weighted avg     0.6096    0.6073    0.5868      1365
+
+
+Module4 epochs 250 attack_rate 0.05
+              precision    recall  f1-score   support
+
+           0     0.7206    0.7773    0.7479       229
+           1     0.5704    0.8612    0.6863       461
+           2     0.6386    0.4343    0.5170       472
+           3     0.5941    0.2956    0.3947       203
+
+    accuracy                         0.6154      1365
+   macro avg     0.6309    0.5921    0.5865      1365
+weighted avg     0.6227    0.6154    0.5947      1365
+
+
+Module4 epochs 250 attack_rate 0.05
+              precision    recall  f1-score   support
+
+           0     0.6898    0.6507    0.6697       229
+           1     0.5768    0.7657    0.6580       461
+           2     0.6567    0.2797    0.3923       472
+           3     0.3780    0.6256    0.4712       203
+
+    accuracy                         0.5575      1365
+   macro avg     0.5753    0.5804    0.5478      1365
+weighted avg     0.5938    0.5575    0.5403      1365
+
+
+Module4 epochs 250 attack_rate 0.05
+              precision    recall  f1-score   support
+
+           0     0.6438    0.8210    0.7217       229
+           1     0.6183    0.6746    0.6452       461
+           2     0.6129    0.3623    0.4554       472
+           3     0.3608    0.5172    0.4251       203
+
+    accuracy                         0.5678      1365
+   macro avg     0.5590    0.5938    0.5619      1365
+weighted avg     0.5824    0.5678    0.5597      1365
+
+
+Module4 epochs 250 attack_rate 0.15
+              precision    recall  f1-score   support
+
+           0     0.6136    0.7074    0.6572       229
+           1     0.5815    0.6963    0.6338       461
+           2     0.6357    0.5508    0.5902       472
+           3     0.3571    0.2463    0.2915       203
+
+    accuracy                         0.5810      1365
+   macro avg     0.5470    0.5502    0.5432      1365
+weighted avg     0.5723    0.5810    0.5718      1365
+
+
+Module4 epochs 250 attack_rate 0.15
+              precision    recall  f1-score   support
+
+           0     0.5993    0.7773    0.6768       229
+           1     0.5988    0.6768    0.6354       461
+           2     0.6638    0.4979    0.5690       472
+           3     0.3886    0.3695    0.3788       203
+
+    accuracy                         0.5861      1365
+   macro avg     0.5627    0.5804    0.5650      1365
+weighted avg     0.5901    0.5861    0.5812      1365
+
+
+Module4 epochs 250 attack_rate 0.15
+              precision    recall  f1-score   support
+
+           0     0.6316    0.6812    0.6555       229
+           1     0.5970    0.6074    0.6022       461
+           2     0.6483    0.4492    0.5307       472
+           3     0.3354    0.5320    0.4114       203
+
+    accuracy                         0.5538      1365
+   macro avg     0.5531    0.5674    0.5499      1365
+weighted avg     0.5816    0.5538    0.5580      1365
+
+
+Module4 epochs 250 attack_rate 0.15
+              precision    recall  f1-score   support
+
+           0     0.6154    0.6638    0.6387       229
+           1     0.5776    0.5813    0.5795       461
+           2     0.6429    0.4195    0.5077       472
+           3     0.3208    0.5468    0.4044       203
+
+    accuracy                         0.5341      1365
+   macro avg     0.5392    0.5528    0.5325      1365
+weighted avg     0.5683    0.5341    0.5385      1365
+
+
+Module4 epochs 250 attack_rate 0.25
+              precision    recall  f1-score   support
+
+           0     0.5053    0.6201    0.5569       229
+           1     0.5881    0.5358    0.5607       461
+           2     0.6244    0.5106    0.5618       472
+           3     0.2914    0.3990    0.3368       203
+
+    accuracy                         0.5209      1365
+   macro avg     0.5023    0.5164    0.5040      1365
+weighted avg     0.5426    0.5209    0.5271      1365
+
+
+Module4 epochs 250 attack_rate 0.25
+              precision    recall  f1-score   support
+
+           0     0.5804    0.7249    0.6447       229
+           1     0.5853    0.3275    0.4200       461
+           2     0.6889    0.5254    0.5962       472
+           3     0.2711    0.6158    0.3765       203
+
+    accuracy                         0.5055      1365
+   macro avg     0.5314    0.5484    0.5093      1365
+weighted avg     0.5736    0.5055    0.5121      1365
+
+
+Module4 epochs 250 attack_rate 0.25
+              precision    recall  f1-score   support
+
+           0     0.5909    0.6245    0.6072       229
+           1     0.6164    0.4078    0.4909       461
+           2     0.6862    0.4958    0.5756       472
+           3     0.2935    0.6897    0.4118       203
+
+    accuracy                         0.5165      1365
+   macro avg     0.5468    0.5544    0.5214      1365
+weighted avg     0.5882    0.5165    0.5279      1365
+
+
+Module4 epochs 250 attack_rate 0.25
+              precision    recall  f1-score   support
+
+           0     0.4786    0.5852    0.5265       229
+           1     0.5335    0.4490    0.4876       461
+           2     0.5988    0.4301    0.5006       472
+           3     0.2402    0.4236    0.3066       203
+
+    accuracy                         0.4615      1365
+   macro avg     0.4628    0.4720    0.4553      1365
+weighted avg     0.5033    0.4615    0.4717      1365
+
+
+Module4 epochs 5 attack_rate 0.05
+              precision    recall  f1-score   support
+
+           0     0.5301    0.4236    0.4709       229
+           1     0.4884    0.0911    0.1536       461
+           2     0.3875    0.3030    0.3401       472
+           3     0.1953    0.6995    0.3054       203
+
+    accuracy                         0.3106      1365
+   macro avg     0.4003    0.3793    0.3175      1365
+weighted avg     0.4169    0.3106    0.2939      1365
+
+
+Module4 epochs 250 attack_rate 0.05
+              precision    recall  f1-score   support
+
+           0     0.6820    0.8428    0.7539       229
+           1     0.5772    0.8351    0.6826       461
+           2     0.6349    0.4089    0.4974       472
+           3     0.6306    0.3448    0.4459       203
+
+    accuracy                         0.6161      1365
+   macro avg     0.6312    0.6079    0.5950      1365
+weighted avg     0.6227    0.6161    0.5953      1365
+
+
+Module4 epochs 250 attack_rate 0.05
+              precision    recall  f1-score   support
+
+           0     0.7236    0.7773    0.7495       229
+           1     0.5702    0.8720    0.6895       461
+           2     0.6619    0.3941    0.4940       472
+           3     0.5639    0.3695    0.4464       203
+
+    accuracy                         0.6161      1365
+   macro avg     0.6299    0.6032    0.5949      1365
+weighted avg     0.6267    0.6161    0.5958      1365
+
+
+Module4 epochs 250 attack_rate 0.05
+              precision    recall  f1-score   support
+
+           0     0.6996    0.6812    0.6903       229
+           1     0.5739    0.7831    0.6624       461
+           2     0.6776    0.2627    0.3786       472
+           3     0.3636    0.5911    0.4503       203
+
+    accuracy                         0.5575      1365
+   macro avg     0.5787    0.5795    0.5454      1365
+weighted avg     0.5996    0.5575    0.5374      1365
+
+
+Module4 epochs 250 attack_rate 0.05
+              precision    recall  f1-score   support
+
+           0     0.6336    0.8079    0.7102       229
+           1     0.6108    0.7115    0.6573       461
+           2     0.6285    0.3835    0.4763       472
+           3     0.3629    0.4433    0.3991       203
+
+    accuracy                         0.5744      1365
+   macro avg     0.5589    0.5865    0.5607      1365
+weighted avg     0.5839    0.5744    0.5652      1365
+
+
+Module4 epochs 250 attack_rate 0.15
+              precision    recall  f1-score   support
+
+           0     0.6144    0.8210    0.7028       229
+           1     0.6204    0.6594    0.6393       461
+           2     0.6927    0.5636    0.6215       472
+           3     0.4432    0.4039    0.4227       203
+
+    accuracy                         0.6154      1365
+   macro avg     0.5927    0.6120    0.5966      1365
+weighted avg     0.6180    0.6154    0.6116      1365
+
+
+Module4 epochs 250 attack_rate 0.15
+              precision    recall  f1-score   support
+
+           0     0.6351    0.7904    0.7043       229
+           1     0.6101    0.7874    0.6875       461
+           2     0.6733    0.5021    0.5752       472
+           3     0.4812    0.3153    0.3810       203
+
+    accuracy                         0.6190      1365
+   macro avg     0.5999    0.5988    0.5870      1365
+weighted avg     0.6170    0.6190    0.6059      1365
+
+
+Module4 epochs 250 attack_rate 0.15
+              precision    recall  f1-score   support
+
+           0     0.6235    0.6943    0.6570       229
+           1     0.6184    0.5835    0.6004       461
+           2     0.6587    0.4089    0.5046       472
+           3     0.3482    0.6552    0.4547       203
+
+    accuracy                         0.5524      1365
+   macro avg     0.5622    0.5855    0.5542      1365
+weighted avg     0.5930    0.5524    0.5551      1365
+
+
+Module4 epochs 250 attack_rate 0.15
+              precision    recall  f1-score   support
+
+           0     0.6204    0.7424    0.6759       229
+           1     0.5851    0.5965    0.5908       461
+           2     0.6691    0.3898    0.4926       472
+           3     0.3237    0.5517    0.4080       203
+
+    accuracy                         0.5429      1365
+   macro avg     0.5496    0.5701    0.5418      1365
+weighted avg     0.5812    0.5429    0.5439      1365
+
+
+Module4 epochs 250 attack_rate 0.25
+              precision    recall  f1-score   support
+
+           0     0.5360    0.6507    0.5878       229
+           1     0.5857    0.6377    0.6106       461
+           2     0.6247    0.4936    0.5515       472
+           3     0.3302    0.3448    0.3373       203
+
+    accuracy                         0.5465      1365
+   macro avg     0.5191    0.5317    0.5218      1365
+weighted avg     0.5528    0.5465    0.5457      1365
+
+
+Module4 epochs 250 attack_rate 0.25
+              precision    recall  f1-score   support
+
+           0     0.5902    0.6856    0.6343       229
+           1     0.5968    0.4881    0.5370       461
+           2     0.6817    0.5763    0.6246       472
+           3     0.3282    0.5222    0.4030       203
+
+    accuracy                         0.5568      1365
+   macro avg     0.5492    0.5680    0.5497      1365
+weighted avg     0.5851    0.5568    0.5637      1365
+
+
+Module4 epochs 250 attack_rate 0.25
+              precision    recall  f1-score   support
+
+           0     0.5574    0.5939    0.5751       229
+           1     0.5700    0.3796    0.4557       461
+           2     0.6777    0.4767    0.5597       472
+           3     0.2801    0.6650    0.3942       203
+
+    accuracy                         0.4916      1365
+   macro avg     0.5213    0.5288    0.4962      1365
+weighted avg     0.5620    0.4916    0.5025      1365
+
+
+Module4 epochs 250 attack_rate 0.25
+              precision    recall  f1-score   support
+
+           0     0.4966    0.6332    0.5566       229
+           1     0.5312    0.4425    0.4828       461
+           2     0.6207    0.4576    0.5268       472
+           3     0.2522    0.4236    0.3162       203
+
+    accuracy                         0.4769      1365
+   macro avg     0.4752    0.4892    0.4706      1365
+weighted avg     0.5149    0.4769    0.4856      1365
+
+
+Module4 epochs 300 attack_rate 0.0
+              precision    recall  f1-score   support
+
+           0     0.8737    0.7555    0.8103       229
+           1     0.7096    0.8850    0.7876       461
+           2     0.7303    0.7458    0.7379       472
+           3     0.8364    0.4532    0.5879       203
+
+    accuracy                         0.7509      1365
+   macro avg     0.7875    0.7099    0.7309      1365
+weighted avg     0.7631    0.7509    0.7445      1365
+
+
+Module4 epochs 300 attack_rate 0.05
+              precision    recall  f1-score   support
+
+           0     0.8019    0.7424    0.7710       229
+           1     0.6622    0.8503    0.7445       461
+           2     0.7273    0.5593    0.6323       472
+           3     0.5657    0.5517    0.5586       203
+
+    accuracy                         0.6872      1365
+   macro avg     0.6892    0.6759    0.6766      1365
+weighted avg     0.6938    0.6872    0.6825      1365
+
+
+Module4 epochs 300 attack_rate 0.1
+              precision    recall  f1-score   support
+
+           0     0.7467    0.7467    0.7467       229
+           1     0.6868    0.7896    0.7346       461
+           2     0.7084    0.6229    0.6629       472
+           3     0.5393    0.5074    0.5228       203
+
+    accuracy                         0.6828      1365
+   macro avg     0.6703    0.6666    0.6668      1365
+weighted avg     0.6824    0.6828    0.6804      1365
+
+
+Module4 epochs 300 attack_rate 0.15
+              precision    recall  f1-score   support
+
+           0     0.6748    0.7249    0.6989       229
+           1     0.6473    0.6768    0.6617       461
+           2     0.6970    0.5847    0.6359       472
+           3     0.4398    0.5222    0.4775       203
+
+    accuracy                         0.6300      1365
+   macro avg     0.6147    0.6271    0.6185      1365
+weighted avg     0.6382    0.6300    0.6317      1365
+
+
+Module4 epochs 300 attack_rate 0.2
+              precision    recall  f1-score   support
+
+           0     0.6717    0.5808    0.6230       229
+           1     0.6161    0.6790    0.6460       461
+           2     0.6745    0.6059    0.6384       472
+           3     0.3787    0.4384    0.4064       203
+
+    accuracy                         0.6015      1365
+   macro avg     0.5853    0.5760    0.5784      1365
+weighted avg     0.6103    0.6015    0.6039      1365
+
+
+Module4 epochs 300 attack_rate 0.25
+              precision    recall  f1-score   support
+
+           0     0.5850    0.5109    0.5455       229
+           1     0.6030    0.5206    0.5588       461
+           2     0.6236    0.6038    0.6136       472
+           3     0.3000    0.4581    0.3626       203
+
+    accuracy                         0.5385      1365
+   macro avg     0.5279    0.5234    0.5201      1365
+weighted avg     0.5621    0.5385    0.5463      1365
+

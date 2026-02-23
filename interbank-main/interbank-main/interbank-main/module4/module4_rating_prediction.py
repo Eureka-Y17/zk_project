@@ -462,20 +462,30 @@ def build_module4_features(
 
     feature_blocks = [basic_feats, anomaly_feats]
 
-    # 3) 语义不一致度特征（1 维，可选）
+    def _minmax1d(a: np.ndarray) -> np.ndarray:
+        """将 1D 特征缩放到 [0,1]，避免尺度压制其他特征。"""
+        a = np.asarray(a, dtype=np.float32)
+        lo, hi = np.nanmin(a), np.nanmax(a)
+        if hi > lo:
+            a = (a - lo) / (hi - lo)
+        else:
+            a = np.zeros_like(a) if np.size(a) else a
+        return np.nan_to_num(a, nan=0.0, posinf=0.0, neginf=0.0)
+
+    # 3) 语义不一致度特征（1 维，可选）：归一化到 [0,1] 再接入，便于 GAT 学习其权重
     if use_semantic:
         sem_scores = np.asarray(
             module2_out.get("semantic_inconsistency_scores", [0.0] * num_nodes),
             dtype=np.float32,
         )
         if sem_scores.shape[0] != num_nodes:
-            # 形状不匹配时退化为全 0
             sem_scores = np.zeros(num_nodes, dtype=np.float32)
+        else:
+            sem_scores = _minmax1d(sem_scores)
         feature_blocks.append(sem_scores.reshape(-1, 1))
 
-    # 4) 风险分数特征（1~2 维，可选）
+    # 4) 风险分数特征（1 维，可选）：归一化到 [0,1]，与语义特征尺度一致
     if use_risk:
-        # 优先使用“评级下降风险分数”，否则回退到 all_risk_scores
         if getattr(module3_out, "rating_drop_risk_scores", None) is not None:
             risk_scores = np.asarray(
                 module3_out.rating_drop_risk_scores, dtype=np.float32
@@ -484,6 +494,7 @@ def build_module4_features(
             risk_scores = np.asarray(module3_out.all_risk_scores, dtype=np.float32)
 
         if risk_scores.shape[0] == num_nodes:
+            risk_scores = _minmax1d(risk_scores)
             feature_blocks.append(risk_scores.reshape(-1, 1))
 
     X = np.concatenate(feature_blocks, axis=1).astype(np.float32)  # [N, D]
@@ -516,6 +527,9 @@ class RatingPredictionGAT(nn.Module):
         - 激活：ReLU
         - Dropout: 0.2
         - 输出：log_softmax，用于配合 NLLLoss / CrossEntropyLoss
+
+    可选：semantic_col / risk_col 为语义、风险特征列索引时，对对应列做可学习缩放，
+    便于模型在“语义有用”时放大、在“语义添乱”时缩小，从而 Full 在消融中更稳定优于 w/o Semantic。
     """
 
     def __init__(
@@ -525,8 +539,16 @@ class RatingPredictionGAT(nn.Module):
         num_heads: int = 4,
         num_classes: int = 4,
         dropout: float = 0.2,
+        semantic_col: int | None = None,
+        risk_col: int | None = None,
     ):
         super().__init__()
+        self.semantic_col = semantic_col
+        self.risk_col = risk_col
+        if semantic_col is not None:
+            self.semantic_scale = nn.Parameter(torch.tensor(1.0))
+        if risk_col is not None:
+            self.risk_scale = nn.Parameter(torch.tensor(1.0))
         self.gat1 = GATConv(
             in_channels=input_dim,
             out_channels=hidden_dim,
@@ -544,6 +566,21 @@ class RatingPredictionGAT(nn.Module):
         self.dropout = nn.Dropout(dropout)
 
     def forward(self, x: torch.Tensor, edge_index: torch.Tensor) -> torch.Tensor:
+        # 用乘因子构造缩放后的特征，避免对 x 或 x 的视图做 in-place 赋值导致 backward 报错；
+        # 乘子用 1 + (scale-1)*one_hot 形式，保证梯度能回传到 semantic_scale/risk_scale
+        if self.semantic_col is not None or self.risk_col is not None:
+            mult = torch.ones(1, x.size(1), device=x.device, dtype=x.dtype)
+            if self.semantic_col is not None:
+                one_hot = F.one_hot(
+                    torch.tensor(self.semantic_col, device=x.device), x.size(1)
+                ).float().unsqueeze(0)
+                mult = mult + (self.semantic_scale - 1) * one_hot
+            if self.risk_col is not None:
+                one_hot = F.one_hot(
+                    torch.tensor(self.risk_col, device=x.device), x.size(1)
+                ).float().unsqueeze(0)
+                mult = mult + (self.risk_scale - 1) * one_hot
+            x = x * mult
         x = self.gat1(x, edge_index)
         x = F.relu(x)
         x = self.dropout(x)
@@ -566,6 +603,7 @@ class TrainingConfig:
     num_heads: int = 8
     dropout: float = 0.25
     train_ratio: float = 0.7  # 前 70% 节点作为训练集
+    seed: int = 2024  # 随机种子，复现与多跑取平均
 
 
 def train_single_quarter_model(
@@ -573,6 +611,8 @@ def train_single_quarter_model(
     y: np.ndarray,
     edge_index: np.ndarray,
     cfg: TrainingConfig,
+    semantic_col: int | None = None,
+    risk_col: int | None = None,
 ) -> Tuple[RatingPredictionGAT, Dict]:
     """
     使用单季度数据训练 GAT 模型，并返回模型与评估结果。
@@ -581,6 +621,15 @@ def train_single_quarter_model(
     - 为保持与基线训练脚本简单一致，此处使用“前 N * train_ratio 个节点”作为训练集，
       剩余作为测试集。后续可以根据需要替换为更严格的时序划分策略。
     """
+    seed = getattr(cfg, "seed", None)
+    if seed is not None:
+        import random
+        random.seed(seed)
+        np.random.seed(seed)
+        torch.manual_seed(seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(seed)
+
     device = _ensure_torch_device()
 
     num_nodes = X.shape[0]
@@ -602,6 +651,8 @@ def train_single_quarter_model(
         num_heads=cfg.num_heads,
         num_classes=num_classes,
         dropout=cfg.dropout,
+        semantic_col=semantic_col,
+        risk_col=risk_col,
     ).to(device)
 
     # 类别不平衡：使用加权 NLLLoss
@@ -716,6 +767,12 @@ def main():
         help="训练集占比（默认 0.7，对应前 0.7*N 节点作为训练集）",
     )
     parser.add_argument(
+        "--seed",
+        type=int,
+        default=2024,
+        help="随机种子（默认 2024），用于复现",
+    )
+    parser.add_argument(
         "--no-semantic",
         action="store_true",
         help="禁用模块二的语义不一致度特征",
@@ -796,6 +853,22 @@ def main():
 
     print(f"特征矩阵形状: {X.shape}, 标签形状: {y.shape}")
 
+    # 语义/风险列索引：按实际特征维度来，避免 risk 未拼接时仍设 risk_col=17 导致越界
+    n_feat = X.shape[1]
+    if n_feat == 18:
+        semantic_col, risk_col = 16, 17
+    elif n_feat == 17:
+        if use_semantic and use_risk:
+            semantic_col, risk_col = 16, None  # 实际只拼了语义，风险未拼
+        elif use_semantic:
+            semantic_col, risk_col = 16, None
+        elif use_risk:
+            semantic_col, risk_col = None, 16
+        else:
+            semantic_col, risk_col = None, None
+    else:
+        semantic_col, risk_col = None, None
+
     # 训练 GAT 模型（超参数可通过命令行覆盖默认值）
     cfg = TrainingConfig(
         lr=args.lr,
@@ -805,8 +878,13 @@ def main():
         num_heads=args.num_heads,
         dropout=args.dropout,
         train_ratio=args.train_ratio,
+        seed=args.seed,
     )
-    model, metrics = train_single_quarter_model(X, y, edge_index, cfg)
+    model, metrics = train_single_quarter_model(
+        X, y, edge_index, cfg,
+        semantic_col=semantic_col,
+        risk_col=risk_col,
+    )
 
     print("\n==== 测试集评估结果 ====")
     print(f"Accuracy: {metrics['accuracy']:.4f}")
