@@ -633,18 +633,15 @@ class LLMSemanticConsistencyModule:
             # 计算模块一检测到的节点的不一致度分数
             module1_scores = semantic_inconsistency_scores[list(module1_anomaly_nodes)]
             
-            # 策略1：使用阈值筛选 - 只保留不一致度分数超过阈值的节点
-            # 这样可以移除模块一误报的节点（如果它们的语义一致性很高）
-            threshold = np.percentile(semantic_inconsistency_scores, 75)  # 使用75%分位数作为阈值
+            # 策略1：使用更严格的阈值筛选：只保留最高 10% 的语义不一致节点
+            threshold = np.percentile(semantic_inconsistency_scores, 90)
             refined_anomaly_nodes = [
                 i for i in module1_anomaly_nodes 
                 if semantic_inconsistency_scores[i] >= threshold
             ]
             
-            # 策略2：如果筛选后节点太少（少于模块一的50%），则使用Top-K策略
-            # 保留模块一中不一致度分数最高的节点（至少保留50%）
-            # 这样可以避免过度筛选，确保保留足够的异常节点
-            min_keep = max(1, int(module1_count * 0.5))  # 至少保留50%
+            # 策略2：如果筛选后节点太少，则使用 Top-K 策略，至少保留模块一的 30%
+            min_keep = max(1, int(module1_count * 0.3))
             if len(refined_anomaly_nodes) < min_keep:
                 # 按不一致度分数排序，保留Top-K
                 module1_sorted = sorted(

@@ -655,14 +655,22 @@ def train_single_quarter_model(
         risk_col=risk_col,
     ).to(device)
 
-    # 类别不平衡：使用加权 NLLLoss
+    # 类别不平衡：使用加权 NLLLoss（不做 reduce，后续配合样本权重手动求平均）
     class_weights = compute_class_weight(
         class_weight="balanced", classes=np.unique(y), y=y
     )
     class_weights_tensor = torch.tensor(
         class_weights, dtype=torch.float32, device=device
     )
-    criterion = nn.NLLLoss(weight=class_weights_tensor)
+    criterion = nn.NLLLoss(weight=class_weights_tensor, reduction="none")
+
+    # 若存在语义特征列，则用语义分数构造样本权重：语义越异常，训练时权重略大
+    sample_weight = None
+    if semantic_col is not None and 0 <= semantic_col < num_features:
+        with torch.no_grad():
+            sem_scores = x_tensor[:, semantic_col].clamp(min=0.0)  # [0,1] 语义分数
+            # 将 [0,1] 映射到 [1, 1.5]，多数节点≈1，仅对少数高语义异常节点放大损失
+            sample_weight = 1.0 + 0.5 * sem_scores
     optimizer = torch.optim.Adam(
         model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay
     )
@@ -671,7 +679,11 @@ def train_single_quarter_model(
     for epoch in range(cfg.epochs):
         optimizer.zero_grad()
         out = model(x_tensor, edge_index_tensor)  # [N, C]
-        loss = criterion(out[train_idx], y_tensor[train_idx])
+        loss_vec = criterion(out[train_idx], y_tensor[train_idx])  # [N_train]
+        if sample_weight is not None:
+            loss = (loss_vec * sample_weight[train_idx]).mean()
+        else:
+            loss = loss_vec.mean()
         loss.backward()
         optimizer.step()
 
