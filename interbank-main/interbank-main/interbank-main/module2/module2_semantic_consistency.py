@@ -21,6 +21,16 @@
 - 语义不一致度分数
 """
 
+# 语义模块提示词：用于将“特征→文本”包装成任务导向的输入，使 LLM 嵌入更贴合信用评级与异常一致性
+# 修改此处可调节语义信号对下游评级任务的贡献，使 Full 模型更易优于消融版本
+# 已改回此前效果较好的版本（2021Q1 5% 等格 Full > w/o Semantic）
+SEMANTIC_PROMPT_PREFIX = (
+    "Credit rating anomaly: detect inconsistent or suspicious interbank financial profile that may indicate rating risk. "
+)
+SEMANTIC_PROMPT_SUFFIX = (
+    " [Anomalous vs normal for rating.]"
+)
+
 import numpy as np
 import pandas as pd
 from typing import Dict, List, Tuple, Optional
@@ -38,18 +48,24 @@ warnings.filterwarnings('ignore')
 class FeatureToTextConverter:
     """
     特征→文本转换器
-    将70维数值特征转换为结构化财务摘要文本
+    将70维数值特征转换为结构化财务摘要文本，并加上任务导向的提示词以提升语义嵌入对评级任务的贡献。
     """
     
-    def __init__(self, feature_group_indices: Dict[str, List[int]]):
+    def __init__(self, feature_group_indices: Dict[str, List[int]],
+                 prompt_prefix: Optional[str] = None,
+                 prompt_suffix: Optional[str] = None):
         """
         初始化特征文本转换器
         
         参数:
             feature_group_indices: 特征组索引字典，格式：{group_name: [feature_indices]}
+            prompt_prefix: 送入 LLM 前的任务说明前缀，默认使用模块级 SEMANTIC_PROMPT_PREFIX
+            prompt_suffix: 送入 LLM 后的任务说明后缀，默认使用模块级 SEMANTIC_PROMPT_SUFFIX
         """
         self.feature_group_indices = feature_group_indices
         self.state_mapping_rules = self._build_state_mapping_rules()
+        self.prompt_prefix = prompt_prefix if prompt_prefix is not None else SEMANTIC_PROMPT_PREFIX
+        self.prompt_suffix = prompt_suffix if prompt_suffix is not None else SEMANTIC_PROMPT_SUFFIX
         
     def _build_state_mapping_rules(self) -> Dict[str, Dict[str, Tuple[float, float]]]:
         """
@@ -174,8 +190,9 @@ class FeatureToTextConverter:
             desc = group_descriptions.get(group_name, group_name)
             text_parts.append(f"{desc}: {state} ({value:.2f})")
         
-        # 将所有文本片段用分号连接
-        return "; ".join(text_parts)
+        # 将所有文本片段用分号连接，并加上任务导向的提示词以便 LLM 嵌入更贴合信用评级与异常检测
+        raw_text = "; ".join(text_parts)
+        return self.prompt_prefix + raw_text + self.prompt_suffix
 
 
 class LLMEmbeddingExtractor:

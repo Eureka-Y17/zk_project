@@ -14,6 +14,9 @@
   # 自定义
   python run_ablation_expanded.py --years 2019 2020 --quarters 1 2 3 4 --seeds 2024 42
 
+  # 断点续跑（例如已跑完前 12 次，从第 13 次继续）
+  python run_ablation_expanded.py --years 2021 --quarters 1 2 --attack_rates 0.05 0.15 0.25 --seeds 2024 --start_from 13
+
 说明：
 - 结果追加到 results/module4_results.csv，与主实验共用。
 - 跑完后执行 results/plot_ablation_figures.py 重新生成消融图。
@@ -93,6 +96,7 @@ def main():
     ap.add_argument("--light", action="store_true", help="轻量模式：仅 2 个种子，便于快速测试")
     ap.add_argument("--overnight", action="store_true", help="一夜跑：24 次，约 8 小时（按每次 ~20 分钟）")
     ap.add_argument("--skip_check", action="store_true", help="跳过依赖检查")
+    ap.add_argument("--start_from", type=int, default=1, help="从第几次开始跑（1-based），用于断点续跑。例如已跑完前12次则填 13")
     args = ap.parse_args()
 
     if args.overnight:
@@ -125,17 +129,27 @@ def main():
                     for seed in seeds:
                         tasks.append((year, quarter, attack_rate, flags, seed))
 
-    total = len(tasks)
+    total_all = len(tasks)
+    # 断点续跑：只跑从 start_from 开始的任务（1-based）
+    if args.start_from > 1:
+        skip = args.start_from - 1
+        if skip >= total_all:
+            print(f"start_from={args.start_from} 已超过总任务数 {total_all}，无任务可跑。")
+            return
+        tasks = tasks[skip:]
+        print(f"断点续跑：跳过前 {skip} 次，从第 {args.start_from} 次开始，本次共 {len(tasks)} 次（总顺序仍为 {args.start_from}～{total_all}）")
+    total = total_all  # 显示用总次数不变
     n_quarters = sum(1 for y in args.years for q in args.quarters if (y, q) not in SKIP_YEAR_QUARTER)
     print(f"共 {total} 次消融实验（{n_quarters} 季度 × {len(args.attack_rates)} 攻击率 × 4 变体 × {len(seeds)} 种子）")
     if args.overnight:
         print("【一夜跑模式】约 24 次、按每次 ~20 分钟约 8 小时。跑完后执行: cd results && python plot_ablation_figures.py")
     print("开始运行...\n")
 
+    task_start = (args.start_from - 1) if args.start_from > 1 else 0  # 用于显示全局序号
     failed = 0
     for i, (year, quarter, attack_rate, flags, seed) in enumerate(tasks):
         cfg_name = next(n for n, f in ABLATION_CONFIGS if f == flags)
-        print(f"[{i+1}/{total}] {year}Q{quarter} attack={attack_rate} {cfg_name} seed={seed}")
+        print(f"[{task_start + i + 1}/{total}] {year}Q{quarter} attack={attack_rate} {cfg_name} seed={seed}")
         if attack_rate > 0:
             try:
                 ensure_attack_data(attack_rate, year, quarter)
@@ -148,7 +162,11 @@ def main():
             failed += 1
             print(f"  失败")
 
-    print(f"\n完成。失败 {failed}/{total} 次。")
+    n_run = len(tasks)
+    if args.start_from > 1:
+        print(f"\n本次（第 {args.start_from}～{total} 次）完成。失败 {failed}/{n_run} 次。")
+    else:
+        print(f"\n完成。失败 {failed}/{total} 次。")
     print("请运行: cd results && python plot_ablation_figures.py")
 
 
